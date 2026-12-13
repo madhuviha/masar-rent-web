@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { fmtDay, fmtMoney } from '../lib/money.js';
 import { PageHead, Card, Pill, Button, Bar, Empty } from '../components/ui.jsx';
 import t from '../components/table.module.css';
@@ -10,6 +10,7 @@ const daysLeft = (iso) => Math.ceil((new Date(iso) - new Date()) / 86400000);
 export default function Maintenance() {
   const { state, dispatch } = useStore();
   const { carName } = useLookups();
+  const can = useCan();
   const jobs = [...state.maintenance].sort((a, b) => (a.status === 'done') - (b.status === 'done') || new Date(a.due) - new Date(b.due));
 
   // Documents expiring in the next 30 days
@@ -34,7 +35,7 @@ export default function Maintenance() {
                       <td data-label="Due">{fmtDay(m.due)}</td>
                       <td data-label="Cost" className={t.num}>{fmtMoney(m.cost)}</td>
                       <td data-label="Status"><Pill status={m.status} /></td>
-                      <td data-label="">{m.status !== 'done' && <Button className={s.small} icon={Check} onClick={() => dispatch({ type: 'maintenance/done', id: m.id })}>Done</Button>}</td>
+                      <td data-label="">{m.status !== 'done' && can('maintenance.done') && <Button className={s.small} icon={Check} onClick={() => dispatch({ type: 'maintenance/done', id: m.id })}>Done</Button>}</td>
                     </tr>
                   ))}
                 </tbody>

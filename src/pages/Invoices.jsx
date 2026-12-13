@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Printer, Check } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { fmtDay, fmtMoney, invoiceTotal } from '../lib/money.js';
 import { PageHead, Card, Stat, Pill, Button, Modal, Empty } from '../components/ui.jsx';
 import t from '../components/table.module.css';
@@ -10,6 +10,7 @@ export default function Invoices() {
   const { state, dispatch } = useStore();
   const { carName, renter } = useLookups();
   const [openId, setOpenId] = useState(null);
+  const can = useCan();
   const contract = (id) => state.contracts.find((c) => c.id === id);
   const paid = state.invoices.filter((i) => i.paid).reduce((x, i) => x + invoiceTotal(i), 0);
   const unpaid = state.invoices.filter((i) => !i.paid).reduce((x, i) => x + invoiceTotal(i), 0);
@@ -53,7 +54,7 @@ export default function Invoices() {
         <Modal title={`Invoice ${inv.id}`} onClose={() => setOpenId(null)}
           footer={<>
             <Button icon={Printer} onClick={() => window.print()}>Print</Button>
-            {!inv.paid && <Button variant="primary" icon={Check} onClick={() => dispatch({ type: 'invoice/paid', id: inv.id })}>Mark as paid</Button>}
+            {!inv.paid && can('invoice.pay') && <Button variant="primary" icon={Check} onClick={() => dispatch({ type: 'invoice/paid', id: inv.id })}>Mark as paid</Button>}
           </>}>
           <div className={s.paper} id="invoice-print">
             <div className={s.head}>

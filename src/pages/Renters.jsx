@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import { useStore } from '../lib/store.jsx';
+import { useStore, useCan } from '../lib/store.jsx';
 import { fmtDay } from '../lib/money.js';
 import { PageHead, Card, Pill, Button, Modal, Field, Empty } from '../components/ui.jsx';
 import t from '../components/table.module.css';
@@ -14,6 +14,7 @@ export default function Renters() {
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(blank);
   const [errors, setErrors] = useState({});
+  const can = useCan();
 
   const rentals = (id) => state.contracts.filter((c) => c.renterId === id).length;
   const list = state.renters.filter((r) => `${r.name} ${r.phone} ${r.idNumber}`.toLowerCase().includes(q.toLowerCase()));
@@ -34,7 +35,7 @@ export default function Renters() {
   return (
     <>
       <PageHead title="Renters" subtitle="Customers, their ID and driving license">
-        <Button variant="yellow" icon={Plus} onClick={() => setAdding(true)}>Add renter</Button>
+        {can('renter.add') && <Button variant="yellow" icon={Plus} onClick={() => setAdding(true)}>Add renter</Button>}
       </PageHead>
       <Card>
         <div className={t.toolbar}>
@@ -55,7 +56,7 @@ export default function Renters() {
                       <td data-label="License until">{fmtDay(r.licenseUntil)} {expired && <Pill status="overdue">Expired</Pill>}</td>
                       <td data-label="Rentals" className={t.num}>{rentals(r.id)}</td>
                       <td data-label="Status"><Pill status={r.blocked ? 'blocked' : 'active'} /></td>
-                      <td data-label=""><Button className={s.small} variant={r.blocked ? 'secondary' : 'danger'} onClick={() => dispatch({ type: 'renter/block', id: r.id })}>{r.blocked ? 'Unblock' : 'Block'}</Button></td>
+                      <td data-label="">{can('renter.block') && <Button className={s.small} variant={r.blocked ? 'secondary' : 'danger'} onClick={() => dispatch({ type: 'renter/block', id: r.id })}>{r.blocked ? 'Unblock' : 'Block'}</Button>}</td>
                     </tr>
                   );
                 })}

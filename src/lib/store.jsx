@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { sampleState } from './sampleData.js';
 import { calcCharges } from './money.js';
+import { canDo } from './roles.js';
 
-const KEY = 'masar-rent-demo-v1';
+const KEY = 'masar-rent-demo-v2';
 const StoreContext = createContext(null);
 
 function load() {
@@ -73,6 +74,28 @@ function reducer(state, action) {
     }
     case 'car/immobilize':
       return { ...state, cars: state.cars.map((c) => (c.id === action.id ? { ...c, blocked: !c.blocked } : c)) };
+    case 'auth/login':
+      return { ...state, session: { userId: action.userId } };
+    case 'auth/logout':
+      return { ...state, session: null };
+    case 'user/add': {
+      const id = Math.max(0, ...state.users.map((u) => u.id)) + 1;
+      return { ...state, users: [...state.users, { id, active: true, ...action.payload }] };
+    }
+    case 'user/update':
+      return { ...state, users: state.users.map((u) => (u.id === action.id ? { ...u, ...action.changes } : u)) };
+    case 'company/add': {
+      const id = Math.max(0, ...state.companies.map((c) => c.id)) + 1;
+      const { owner, ...company } = action.payload;
+      const uid = Math.max(0, ...state.users.map((u) => u.id)) + 1;
+      return {
+        ...state,
+        companies: [...state.companies, { id, carsUsed: 0, active: true, joined: new Date().toISOString(), ...company }],
+        users: [...state.users, { id: uid, active: true, role: 'owner', companyId: id, ...owner }],
+      };
+    }
+    case 'company/update':
+      return { ...state, companies: state.companies.map((c) => (c.id === action.id ? { ...c, ...action.changes } : c)) };
     case 'demo/reset':
       return sampleState;
     default:
@@ -92,6 +115,13 @@ export function useStore() {
   return useContext(StoreContext);
 }
 
+export function useSession() {
+  const { state } = useStore();
+  const user = state.session && state.users.find((u) => u.id === state.session.userId && u.active);
+  const company = user?.companyId ? state.companies.find((c) => c.id === user.companyId) : null;
+  return { user, company };
+}
+
 export function useLookups() {
   const { state } = useStore();
   const car = (id) => state.cars.find((c) => c.id === id);
@@ -105,4 +135,9 @@ export function useLookups() {
     return k && isOverdue(k) ? 'overdue' : c.status;
   };
   return { car, renter, carName, openContract, isOverdue, statusOf };
+}
+
+export function useCan() {
+  const { user } = useSession();
+  return (action) => canDo(user?.role, action);
 }
