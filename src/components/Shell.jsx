@@ -1,39 +1,69 @@
-import { useState } from 'react';
-import { LayoutDashboard, MapPin, Car, FileText, Users, Receipt, Wrench, Bell, BarChart3, Menu, X } from 'lucide-react';
-import { useStore } from '../lib/store.jsx';
+import { useEffect, useState } from 'react';
+import { LayoutDashboard, MapPin, Car, FileText, Users, Receipt, Wrench, Bell, BarChart3, Menu, X, PanelLeftClose, PanelLeftOpen, UserCog, Building2, LogOut, ShieldCheck } from 'lucide-react';
+import { useStore, useSession } from '../lib/store.jsx';
+import { ROLES, pagesFor } from '../lib/roles.js';
 import s from './Shell.module.css';
 
-export const NAV = [
-  ['dashboard', 'Dashboard', LayoutDashboard],
-  ['map', 'Live map', MapPin],
-  ['cars', 'Cars', Car],
-  ['contracts', 'Contracts', FileText],
-  ['renters', 'Renters', Users],
-  ['invoices', 'Invoices', Receipt],
-  ['maintenance', 'Maintenance', Wrench],
-  ['alerts', 'Alerts', Bell],
-  ['reports', 'Reports', BarChart3],
+const GROUPS = [
+  ['Overview', [['dashboard', 'Dashboard', LayoutDashboard], ['map', 'Live map', MapPin], ['alerts', 'Alerts', Bell]]],
+  ['Rentals', [['cars', 'Cars', Car], ['contracts', 'Contracts', FileText], ['renters', 'Renters', Users]]],
+  ['Business', [['invoices', 'Invoices', Receipt], ['maintenance', 'Maintenance', Wrench], ['reports', 'Reports', BarChart3]]],
+  ['Settings', [['users', 'Users', UserCog]]],
+  ['Super admin', [['companies', 'Companies', Building2], ['allusers', 'All users', ShieldCheck]]],
 ];
+export const NAV = GROUPS.flatMap(([, items]) => items);
+
+const readSmall = () => { try { return localStorage.getItem('masar-rent-sidebar') === 'small'; } catch { return false; } };
 
 export default function Shell({ page, go, children }) {
   const [open, setOpen] = useState(false);
-  const { state } = useStore();
+  const [small, setSmall] = useState(readSmall);
+  const { state, dispatch } = useStore();
+  const { user, company } = useSession();
+  const allowed = pagesFor(user.role);
+  const groups = GROUPS.map(([title, items]) => [title, items.filter(([k]) => allowed.includes(k))]).filter(([, items]) => items.length);
   const unread = state.alerts.filter((a) => !a.read).length;
   const navigate = (key) => { go(key); setOpen(false); };
+  useEffect(() => { try { localStorage.setItem('masar-rent-sidebar', small ? 'small' : 'big'); } catch { /* ignore */ } }, [small]);
+  const initials = user.name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
   return (
     <div className={s.shell}>
-      <aside className={`${s.sidebar} ${open ? s.open : ''}`}>
-        <div className={s.brand}>MASAR <span>RENT</span></div>
+      <aside className={`${s.sidebar} ${open ? s.open : ''} ${small ? s.small : ''}`}>
+        <div className={s.brand}>
+          <span className={`${s.logo} ${user.role === 'superadmin' ? s.admin : ''}`}>M</span>
+          <span className={s.brandText}>MASAR <b>{user.role === 'superadmin' ? 'ADMIN' : 'RENT'}</b></span>
+        </div>
+
         <nav aria-label="Main">
-          {NAV.map(([key, label, Icon]) => (
-            <button key={key} type="button" className={page === key ? s.active : ''} aria-current={page === key ? 'page' : undefined} onClick={() => navigate(key)}>
-              <Icon size={18} aria-hidden="true" /><span>{label}</span>
-              {key === 'alerts' && unread > 0 && <em className={s.badge}>{unread}</em>}
-            </button>
+          {groups.map(([title, items]) => (
+            <div key={title} className={s.group}>
+              <p className={s.groupTitle}>{title}</p>
+              {items.map(([key, label, Icon]) => (
+                <button key={key} type="button" title={small ? label : undefined}
+                  className={`${s.item} ${page === key ? s.active : ''}`}
+                  aria-current={page === key ? 'page' : undefined} onClick={() => navigate(key)}>
+                  <Icon size={19} aria-hidden="true" />
+                  <span className={s.label}>{label}</span>
+                  {key === 'alerts' && unread > 0 && <em className={s.badge}>{unread}</em>}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className={s.company}>{state.company.name}<br /><small>{state.company.city}</small></div>
+
+        <div className={s.foot}>
+          <div className={s.user}>
+            <span className={s.avatar}>{initials}</span>
+            <span className={s.label}><b>{user.name}</b><small>{ROLES[user.role].label}{company ? ` · ${company.name}` : ' · Al Masar'}</small></span>
+          </div>
+          <button type="button" className={s.collapse} onClick={() => dispatch({ type: 'auth/logout' })} title={small ? 'Sign out' : undefined}>
+            <LogOut size={18} /><span className={s.label}>Sign out</span>
+          </button>
+          <button type="button" className={s.collapse} onClick={() => setSmall(!small)} aria-label={small ? 'Expand sidebar' : 'Shrink sidebar'}>
+            {small ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}<span className={s.label}>Shrink menu</span>
+          </button>
+        </div>
       </aside>
       {open && <div className={s.shade} onClick={() => setOpen(false)} />}
       <div className={s.main}>

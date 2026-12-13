@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { Search, Plus } from 'lucide-react';
+import AddCar from './AddCar.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { fmtDay, fmtMoney } from '../lib/money.js';
 import { PageHead, Card, Pill, Bar, Modal, Button } from '../components/ui.jsx';
 import t from '../components/table.module.css';
@@ -16,6 +17,8 @@ export default function Cars({ go }) {
   const [filter, setFilter] = useState('all');
   const [category, setCategory] = useState('all');
   const [openId, setOpenId] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const can = useCan();
   const categories = ['all', ...new Set(state.cars.map((c) => c.category))];
 
   const list = useMemo(() => state.cars.filter((c) => (filter === 'all' || statusOf(c) === filter)
@@ -27,7 +30,10 @@ export default function Cars({ go }) {
 
   return (
     <>
-      <PageHead title="Cars" subtitle={`${state.cars.length} cars in the fleet`} />
+      <PageHead title="Cars" subtitle={`${state.cars.length} cars in the fleet`}>
+        {can('car.add') && <Button variant="yellow" icon={Plus} onClick={() => setAdding(true)}>Add car</Button>}
+      </PageHead>
+      {adding && <AddCar onClose={() => setAdding(false)} />}
       <Card>
         <div className={t.toolbar}>
           <label className={t.search}><Search size={16} aria-hidden="true" /><input placeholder="Search plate, make or model" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search cars" /></label>
@@ -63,7 +69,7 @@ export default function Cars({ go }) {
         <Modal title={`${car.make} ${car.model} · ${car.plate}`} onClose={() => setOpenId(null)} wide
           footer={<>
             <Button onClick={() => go('map')}>Show on map</Button>
-            {statusOf(car) === 'available' && <Button variant="primary" onClick={() => { window.location.hash = `/contracts?new=1&car=${car.id}`; }}>Rent this car</Button>}
+            {statusOf(car) === 'available' && can('contract.add') && <Button variant="primary" onClick={() => { window.location.hash = `/contracts?new=1&car=${car.id}`; }}>Rent this car</Button>}
           </>}>
           <div className={s.detail}>
             <dl className={s.facts}>

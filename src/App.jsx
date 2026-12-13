@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { StoreProvider } from './lib/store.jsx';
+import { StoreProvider, useSession } from './lib/store.jsx';
+import { pagesFor } from './lib/roles.js';
+import Login from './pages/Login.jsx';
+import Users from './pages/Users.jsx';
+import Companies from './pages/Companies.jsx';
 import Shell, { NAV } from './components/Shell.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import LiveMap from './pages/LiveMap.jsx';
@@ -11,7 +15,7 @@ import Maintenance from './pages/Maintenance.jsx';
 import Alerts from './pages/Alerts.jsx';
 import Reports from './pages/Reports.jsx';
 
-const PAGES = { dashboard: Dashboard, map: LiveMap, cars: Cars, contracts: Contracts, renters: Renters, invoices: Invoices, maintenance: Maintenance, alerts: Alerts, reports: Reports };
+const PAGES = { dashboard: Dashboard, map: LiveMap, cars: Cars, contracts: Contracts, renters: Renters, invoices: Invoices, maintenance: Maintenance, alerts: Alerts, reports: Reports, users: Users, companies: Companies, allusers: (p) => <Users all {...p} /> };
 const KEYS = NAV.map(([k]) => k);
 
 // Simple hash routing: #/cars, #/contracts ... works on any static host.
@@ -21,25 +25,32 @@ const readHash = () => {
 };
 
 export default function App() {
+  return <StoreProvider><Portal /></StoreProvider>;
+}
+
+function Portal() {
+  const { user } = useSession();
   const [page, setPage] = useState(readHash);
   useEffect(() => {
     const onHash = () => setPage(readHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+  // If this role can't open the page, show its first allowed page
+  const allowed = user ? pagesFor(user.role) : [];
+  const current = allowed.includes(page) ? page : allowed[0];
   useEffect(() => {
-    const label = NAV.find(([k]) => k === page)?.[1];
+    const label = NAV.find(([k]) => k === current)?.[1] || 'Sign in';
     document.title = `${label} · Masar Rent`;
     window.scrollTo(0, 0);
-  }, [page]);
+  }, [current]);
 
+  if (!user) return <Login />;
   const go = (key) => { window.location.hash = `/${key}`; };
-  const Page = PAGES[page];
+  const Page = PAGES[current];
   return (
-    <StoreProvider>
-      <Shell page={page} go={go}>
-        <Page go={go} />
-      </Shell>
-    </StoreProvider>
+    <Shell page={current} go={go}>
+      <Page go={go} />
+    </Shell>
   );
 }

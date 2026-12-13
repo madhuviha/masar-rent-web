@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, LogIn } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { calcCharges, fmtDate, fmtMoney, rentalDays } from '../lib/money.js';
 import { PageHead, Card, Pill, Button, Modal, Field, Empty } from '../components/ui.jsx';
 import t from '../components/table.module.css';
@@ -17,12 +17,13 @@ export default function Contracts() {
   const [q, setQ] = useState('');
   const [showNew, setShowNew] = useState(null);
   const [checkinId, setCheckinId] = useState(null);
+  const can = useCan();
 
   // Links from other pages: #/contracts?new=1&car=2 or #/contracts?open=C-1042
   useEffect(() => {
     const p = hashParams();
-    if (p.get('new')) setShowNew({ carId: Number(p.get('car')) || '' });
-    if (p.get('open')) setCheckinId(p.get('open'));
+    if (p.get('new') && can('contract.add')) setShowNew({ carId: Number(p.get('car')) || '' });
+    if (p.get('open') && can('contract.checkin')) setCheckinId(p.get('open'));
     if (p.toString()) history.replaceState(null, '', '#/contracts');
   }, []);
 
@@ -38,7 +39,7 @@ export default function Contracts() {
   return (
     <>
       <PageHead title="Contracts" subtitle="Create rentals and check cars back in">
-        <Button variant="yellow" icon={Plus} onClick={() => setShowNew({ carId: '' })}>New contract</Button>
+        {can('contract.add') && <Button variant="yellow" icon={Plus} onClick={() => setShowNew({ carId: '' })}>New contract</Button>}
       </PageHead>
       <Card>
         <div className={t.toolbar}>
@@ -63,9 +64,9 @@ export default function Contracts() {
                     <td data-label="End">{fmtDate(c.end)}</td>
                     <td data-label="Rate" className={t.num}>{fmtMoney(c.dailyRate)}</td>
                     <td data-label="Status"><Pill status={isOverdue(c) ? 'overdue' : c.status} /></td>
-                    <td data-label="">{c.status === 'open'
+                    <td data-label="">{c.status === 'open' && can('contract.checkin')
                       ? <Button variant="primary" icon={LogIn} className={s.small} onClick={() => setCheckinId(c.id)}>Check in</Button>
-                      : <span className={t.sub}>{c.invoiceId}</span>}</td>
+                      : <span className={t.sub}>{c.invoiceId || ''}</span>}</td>
                   </tr>
                 ))}
               </tbody>

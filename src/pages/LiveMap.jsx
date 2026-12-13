@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search, Gauge, Fuel, Lock, Unlock } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { PageHead, Pill, Bar, Button } from '../components/ui.jsx';
 import FleetMap from '../components/FleetMap.jsx';
 import t from '../components/table.module.css';
@@ -14,6 +14,7 @@ export default function LiveMap() {
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState(null);
+  const can = useCan();
 
   const list = useMemo(() => state.cars.filter((c) => (filter === 'all' || statusOf(c) === filter)
     && `${c.make} ${c.model} ${c.plate}`.toLowerCase().includes(q.toLowerCase())), [state.cars, filter, q, statusOf]);
@@ -61,9 +62,9 @@ export default function LiveMap() {
                 {k && <div><dt>Renter</dt><dd>{renter(k.renterId)?.name} · {k.id}</dd></div>}
               </dl>
               <div className={s.panelActions}>
-                <Button variant={sel.blocked ? 'secondary' : 'danger'} icon={sel.blocked ? Unlock : Lock} onClick={() => dispatch({ type: 'car/immobilize', id: sel.id })}>
+                {can('car.block') && <Button variant={sel.blocked ? 'secondary' : 'danger'} icon={sel.blocked ? Unlock : Lock} onClick={() => dispatch({ type: 'car/immobilize', id: sel.id })}>
                   {sel.blocked ? 'Allow engine start' : 'Block engine start'}
-                </Button>
+                </Button>}
                 <Button onClick={() => setSelectedId(null)}>Close</Button>
               </div>
               <p className={s.note}>Engine block only works when the car is stopped.</p>

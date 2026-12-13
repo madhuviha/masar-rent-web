@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useStore, useLookups } from '../lib/store.jsx';
+import { useStore, useLookups, useCan } from '../lib/store.jsx';
 import { fmtDate, fmtMoney, invoiceTotal } from '../lib/money.js';
 import { PageHead, Card, Stat, Pill, Button, Empty } from '../components/ui.jsx';
 import FleetMap from '../components/FleetMap.jsx';
@@ -11,6 +11,7 @@ const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateStrin
 export default function Dashboard({ go }) {
   const { state } = useStore();
   const { carName, renter, statusOf, isOverdue } = useLookups();
+  const can = useCan();
   const count = (st) => state.cars.filter((c) => statusOf(c) === st).length;
   const open = state.contracts.filter((c) => c.status === 'open');
   const returns = open.filter((c) => isToday(c.end) || isOverdue(c));
@@ -20,7 +21,7 @@ export default function Dashboard({ go }) {
   return (
     <>
       <PageHead title="Dashboard" subtitle={`${state.company.name} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`}>
-        <Button variant="yellow" icon={Plus} onClick={() => { window.location.hash = '/contracts?new=1'; }}>New contract</Button>
+        {can('contract.add') && <Button variant="yellow" icon={Plus} onClick={() => { window.location.hash = '/contracts?new=1'; }}>New contract</Button>}
       </PageHead>
 
       <div className={s.stats}>
