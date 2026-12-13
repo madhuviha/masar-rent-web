@@ -43,6 +43,7 @@ function Portal() {
     const label = NAV.find(([k]) => k === current)?.[1] || 'Sign in';
     document.title = `${label} · Masar Rent`;
     window.scrollTo(0, 0);
+    document.getElementById('page-scroll')?.scrollTo(0, 0);
   }, [current]);
 
   if (!user) return <Login />;

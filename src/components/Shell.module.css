@@ -1,4 +1,5 @@
-.shell { display: flex; min-height: 100vh; }
+/* Desktop: the page area scrolls by itself, so scrolling the sidebar never moves the page */
+.shell { display: flex; height: 100vh; overflow: hidden; }
 
 .sidebar {
   width: 240px; flex: none; color: #CFCCE8;
@@ -15,7 +16,7 @@
 
 /* Only the menu scrolls; logo (top) and user/sign out (bottom) stay fixed */
 .brand, .foot { flex: none; }
-.nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -12px; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.nav { overscroll-behavior: contain; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -12px; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
 .nav::-webkit-scrollbar { width: 6px; }
 .nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 6px; }
 .group { margin-top: 14px; }
@@ -45,7 +46,7 @@
 .small .group { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); }
 .small .badge { position: absolute; top: 3px; right: 6px; padding: 0 5px; font-size: 10px; }
 
-.main { flex: 1; min-width: 0; padding: 20px 24px 32px; }
+.main { flex: 1; min-width: 0; height: 100vh; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 32px; }
 .menuBtn { display: none; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; margin-bottom: 12px; color: var(--ink); font-weight: 600; }
 .shade { display: none; }
 
@@ -57,6 +58,7 @@
   .collapse { display: none; }
   .shade { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1000; }
   .menuBtn { display: inline-flex; }
-  .main { padding: 14px; }
+  .shell { height: auto; overflow: visible; min-height: 100vh; }
+  .main { padding: 14px; height: auto; overflow: visible; }
 }
 .logo.admin { background: #fff; color: #8E0F14; }
