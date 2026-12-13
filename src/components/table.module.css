@@ -1,0 +1,26 @@
+.wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 11px 10px; border-bottom: 1px solid #EEF0F5; vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr.click { cursor: pointer; }
+.table tbody tr.click:hover td { background: #FAFAFD; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sub { display: block; color: var(--muted); font-size: 12px; }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: #fff; }
+.search input { border: 0; outline: 0; font: inherit; font-size: 14px; padding: 9px 0; width: 100%; background: none; color: var(--ink); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; color: var(--ink); }
+.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip b { font-weight: 700; margin-left: 4px; opacity: .75; }
+
+/* Phones: rows become cards */
+@media (max-width: 640px) {
+  .table.stack thead { display: none; }
+  .table.stack tr { display: block; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; padding: 6px 4px; }
+  .table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 6px 10px; text-align: right; }
+  .table.stack td::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; }
+  .wrap { margin: 0; padding: 0; }
+}
