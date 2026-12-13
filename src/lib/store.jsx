@@ -66,6 +66,11 @@ function reducer(state, action) {
           return job && c.id === job.carId && c.status === 'maintenance' ? { ...c, status: 'available' } : c;
         }),
       };
+    case 'car/add': {
+      const id = Math.max(0, ...state.cars.map((c) => c.id)) + 1;
+      // New cars show at the office until the tracker sends a position
+      return { ...state, cars: [...state.cars, { id, status: 'available', speed: 0, lat: 25.2854, lng: 51.531, ...action.payload }] };
+    }
     case 'car/immobilize':
       return { ...state, cars: state.cars.map((c) => (c.id === action.id ? { ...c, blocked: !c.blocked } : c)) };
     case 'demo/reset':

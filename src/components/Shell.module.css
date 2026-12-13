@@ -1,28 +1,55 @@
 .shell { display: flex; min-height: 100vh; }
 
 .sidebar {
-  width: 220px; flex: none; background: var(--navy); color: #E6E4F5;
-  padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  width: 240px; flex: none; color: #CFCCE8;
+  background: linear-gradient(180deg, #221E56 0%, #1A1742 100%);
+  padding: 16px 12px; display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden;
+  transition: width .2s;
 }
-.brand { background: #fff; color: #8E0F14; border-radius: 10px; padding: 12px; text-align: center; font-weight: 800; letter-spacing: .04em; margin-bottom: 14px; }
-.brand span { color: #D9A300; }
-.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
-.sidebar nav button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; }
-.sidebar nav button span { flex: 1; }
-.sidebar nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
-.sidebar nav button.active { background: var(--yellow); color: var(--navy); font-weight: 600; }
-.badge { font-style: normal; background: #D7151B; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
-.company { margin-top: auto; padding: 12px; font-size: 13px; color: #fff; border-top: 1px solid rgba(255,255,255,.12); }
-.company small { color: #B8B5D6; }
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 18px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.logo { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--yellow); color: var(--navy); font-weight: 900; font-size: 19px; display: flex; align-items: center; justify-content: center; }
+.brandText { color: #fff; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+.brandText b { color: var(--yellow); }
+
+.group { margin-top: 14px; }
+.groupTitle { margin: 0 0 6px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8B87B5; white-space: nowrap; }
+
+.item { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 2px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; white-space: nowrap; transition: background .15s, color .15s; }
+.item:hover { background: rgba(255,255,255,.07); color: #fff; }
+.item.active { background: rgba(245,184,0,.14); color: var(--yellow); font-weight: 600; }
+.item.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--yellow); }
+.label { flex: 1; min-width: 0; }
+.badge { font-style: normal; background: #E5484D; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
+
+.foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); display: grid; gap: 6px; }
+.user { display: flex; align-items: center; gap: 10px; padding: 6px; }
+.avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #3A3580; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.user b { display: block; color: #fff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user small { color: #8B87B5; font-size: 12px; }
+.collapse { text-align: left; display: flex; align-items: center; gap: 12px; border: 0; background: none; color: #8B87B5; padding: 8px 12px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.collapse:hover { background: rgba(255,255,255,.07); color: #fff; }
+
+/* Small (icons only) */
+.small { width: 72px; }
+.small .brandText, .small .label, .small .groupTitle { display: none; }
+.small .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+.small .item, .small .collapse { justify-content: center; padding: 11px 0; }
+.small .user { justify-content: center; }
+.small .group { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); }
+.small .badge { position: absolute; top: 3px; right: 6px; padding: 0 5px; font-size: 10px; }
 
 .main { flex: 1; min-width: 0; padding: 20px 24px 32px; }
 .menuBtn { display: none; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; margin-bottom: 12px; color: var(--ink); font-weight: 600; }
 .shade { display: none; }
 
 @media (max-width: 760px) {
-  .sidebar { position: fixed; left: 0; top: 0; z-index: 1001; transform: translateX(-100%); transition: transform .2s; }
+  .sidebar, .sidebar.small { width: 260px; position: fixed; left: 0; top: 0; z-index: 1001; transform: translateX(-100%); transition: transform .2s; }
   .sidebar.open { transform: none; }
+  .small .brandText, .small .label, .small .groupTitle { display: revert; }
+  .small .item { justify-content: flex-start; padding: 10px 12px; }
+  .collapse { display: none; }
   .shade { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1000; }
   .menuBtn { display: inline-flex; }
   .main { padding: 14px; }

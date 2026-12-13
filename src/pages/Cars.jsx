@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
+import AddCar from './AddCar.jsx';
 import { useStore, useLookups } from '../lib/store.jsx';
 import { fmtDay, fmtMoney } from '../lib/money.js';
 import { PageHead, Card, Pill, Bar, Modal, Button } from '../components/ui.jsx';
@@ -16,6 +17,7 @@ export default function Cars({ go }) {
   const [filter, setFilter] = useState('all');
   const [category, setCategory] = useState('all');
   const [openId, setOpenId] = useState(null);
+  const [adding, setAdding] = useState(false);
   const categories = ['all', ...new Set(state.cars.map((c) => c.category))];
 
   const list = useMemo(() => state.cars.filter((c) => (filter === 'all' || statusOf(c) === filter)
@@ -27,7 +29,10 @@ export default function Cars({ go }) {
 
   return (
     <>
-      <PageHead title="Cars" subtitle={`${state.cars.length} cars in the fleet`} />
+      <PageHead title="Cars" subtitle={`${state.cars.length} cars in the fleet`}>
+        <Button variant="yellow" icon={Plus} onClick={() => setAdding(true)}>Add car</Button>
+      </PageHead>
+      {adding && <AddCar onClose={() => setAdding(false)} />}
       <Card>
         <div className={t.toolbar}>
           <label className={t.search}><Search size={16} aria-hidden="true" /><input placeholder="Search plate, make or model" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search cars" /></label>
