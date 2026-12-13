@@ -1,5 +1,6 @@
 @import 'leaflet/dist/leaflet.css';
 
+/* Global only. Page styles live in each page's *.module.css file. */
 :root {
   --navy: #1F1B4D;
   --yellow: #F5B800;
@@ -17,91 +18,13 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid rgba(245,184,0,.6); outline-offset: 2px; }
 
-.shell { display: flex; min-height: 100vh; }
-
-.sidebar {
-  width: 220px; flex: none; background: var(--navy); color: #E6E4F5;
-  padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
-  position: sticky; top: 0; height: 100vh;
-}
-.brand {
-  background: #fff; color: #8E0F14; border-radius: 10px; padding: 12px;
-  text-align: center; font-weight: 800; letter-spacing: .04em; margin-bottom: 14px;
-}
-.brand span { color: #D9A300; }
-.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
-.sidebar nav button {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border: 0; border-radius: 10px; background: none; color: inherit; text-align: left;
-}
-.sidebar nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
-.sidebar nav button.active { background: var(--yellow); color: var(--navy); font-weight: 600; }
-
-main { flex: 1; min-width: 0; padding: 20px 24px 32px; }
-
-.top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.top > div { flex: 1; }
-.top h1 { margin: 0; font-size: 24px; }
-.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-.menu-btn { display: none; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px; }
-.primary {
-  display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 10px;
-  background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 600;
-}
-.primary:hover { background: #2E2970; }
-
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.stat span { display: block; color: var(--muted); font-size: 13px; }
-.stat b { font-size: 26px; }
-.stat b.ok { color: var(--green); }
-.stat b.bad { color: var(--red); }
-
-.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.card-head h2 { margin: 0; font-size: 16px; }
-.card-head select { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #fff; color: var(--ink); }
-.muted { color: var(--muted); font-size: 13px; }
-
-.map { height: 340px; border-radius: 10px; }
+/* Leaflet marker html is created outside React, so it stays global */
 .car-marker span {
   display: inline-block; transform: translate(-50%, -50%); white-space: nowrap;
   color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
   box-shadow: 0 2px 6px rgba(0,0,0,.25); border: 2px solid #fff;
 }
-
-.alerts { list-style: none; margin: 0; padding: 0; }
-.alerts li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #EEF0F5; font-size: 14px; }
-.alerts li:first-child { border-top: 0; }
-.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.dot.danger { background: var(--red); }
-.dot.warning { background: #BA7517; }
-.dot.info { background: #185FA5; }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-td { padding: 10px 8px; border-bottom: 1px solid #EEF0F5; white-space: nowrap; }
-.pill { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
-.pill.ok { background: #EAF3DE; color: #27500A; }
-.pill.bad { background: #FCEBEB; color: #791F1F; }
-.pill.warn { background: #FAEEDA; color: #633806; }
-
-.note { color: var(--muted); font-size: 12px; margin-top: 14px; }
-.shade { display: none; }
-
-@media (max-width: 1000px) {
-  .grid { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 760px) {
-  .sidebar { position: fixed; left: 0; top: 0; z-index: 1001; transform: translateX(-100%); transition: transform .2s; }
-  .sidebar.open { transform: none; }
-  .shade { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1000; }
-  .menu-btn { display: inline-flex; }
-  main { padding: 14px; }
-  .top h1 { font-size: 20px; }
-  .primary { padding: 8px 10px; font-size: 13px; }
-}
+.car-marker.selected span { outline: 3px solid var(--yellow); }
+.car-marker.blocked span { background: repeating-linear-gradient(45deg, #A32D2D 0 6px, #7a1f1f 6px 12px) !important; }

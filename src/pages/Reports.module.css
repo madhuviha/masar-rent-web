@@ -1,0 +1,22 @@
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bars li { display: grid; grid-template-columns: 140px 1fr 100px; gap: 10px; align-items: center; font-size: 13px; }
+.label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track { height: 14px; background: #EEF0F5; border-radius: 4px; overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--navy); border-radius: 0 4px 4px 0; }
+.bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+.stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend li i { width: 12px; height: 12px; border-radius: 3px; }
+.legend b { margin-left: auto; }
+.rented { background: var(--navy); }
+.overdue { background: var(--red); }
+.available { background: var(--green); }
+.maintenance { background: #BA7517; }
+
+@media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .bars li { grid-template-columns: 90px 1fr 84px; } }

@@ -1,0 +1,16 @@
+.chips { margin-bottom: 14px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); border-left-width: 4px; }
+.danger { border-left-color: var(--red); }
+.danger > svg { color: var(--red); }
+.warning { border-left-color: #BA7517; }
+.warning > svg { color: #BA7517; }
+.info { border-left-color: #185FA5; }
+.info > svg { color: #185FA5; }
+.read { opacity: .6; }
+.read b { font-weight: 500; }
+.body { flex: 1; min-width: 0; }
+.body span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.actions { display: flex; gap: 6px; }
+.small { padding: 6px 10px; font-size: 13px; }
+@media (max-width: 560px) { .item { flex-wrap: wrap; } .actions { width: 100%; justify-content: flex-end; } }
