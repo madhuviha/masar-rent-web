@@ -1,114 +1,79 @@
-import { createContext, useContext, useEffect, useReducer } from 'react';
-import { sampleState } from './sampleData.js';
-import { calcCharges } from './money.js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { canDo } from './roles.js';
 
-const KEY = 'masar-rent-demo-v2';
 const StoreContext = createContext(null);
+const EMPTY = { rates: { extraKm: 0.5, lateHour: 25, fuelPer10: 15 }, cars: [], renters: [], contracts: [], invoices: [], maintenance: [], alerts: [], nextNumbers: {} };
 
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && Array.isArray(saved.cars)) return saved;
-  } catch { /* ignore broken storage */ }
-  return sampleState;
-}
-
-function reducer(state, action) {
-  switch (action.type) {
-    case 'contract/create': {
-      const { carId, renterId, start, end, deposit } = action.payload;
-      const car = state.cars.find((c) => c.id === carId);
-      const id = `C-${state.nextNumbers.contract}`;
-      const contract = {
-        id, carId, renterId, start, end, deposit,
-        dailyRate: car.dailyRate, kmPerDay: car.kmPerDay,
-        odoOut: car.odometer, fuelOut: car.fuel, status: 'open',
-      };
-      return {
-        ...state,
-        contracts: [contract, ...state.contracts],
-        cars: state.cars.map((c) => (c.id === carId ? { ...c, status: 'rented' } : c)),
-        nextNumbers: { ...state.nextNumbers, contract: state.nextNumbers.contract + 1 },
-      };
-    }
-    case 'contract/checkin': {
-      const { contractId, odoIn, fuelIn, returnedAt, damage } = action.payload;
-      const contract = state.contracts.find((c) => c.id === contractId);
-      const lines = calcCharges(contract, { odoIn, fuelIn, returnedAt }, state.rates).lines;
-      if (damage?.amount > 0) lines.push([`Damage: ${damage.note || 'see photos'}`, Number(damage.amount)]);
-      const invoiceId = `INV-${state.nextNumbers.invoice}`;
-      return {
-        ...state,
-        contracts: state.contracts.map((c) => (c.id === contractId
-          ? { ...c, status: 'closed', odoIn, fuelIn, returnedAt, invoiceId } : c)),
-        cars: state.cars.map((c) => (c.id === contract.carId
-          ? { ...c, status: 'available', odometer: odoIn, fuel: fuelIn, speed: 0 } : c)),
-        invoices: [{ id: invoiceId, contractId, date: returnedAt, lines, paid: false }, ...state.invoices],
-        nextNumbers: { ...state.nextNumbers, invoice: state.nextNumbers.invoice + 1 },
-      };
-    }
-    case 'invoice/paid':
-      return { ...state, invoices: state.invoices.map((i) => (i.id === action.id ? { ...i, paid: true } : i)) };
-    case 'alert/read':
-      return { ...state, alerts: state.alerts.map((a) => (action.id === 'all' || a.id === action.id ? { ...a, read: true } : a)) };
-    case 'renter/add': {
-      const id = Math.max(0, ...state.renters.map((r) => r.id)) + 1;
-      return { ...state, renters: [...state.renters, { id, blocked: false, ...action.payload }] };
-    }
-    case 'renter/block':
-      return { ...state, renters: state.renters.map((r) => (r.id === action.id ? { ...r, blocked: !r.blocked } : r)) };
-    case 'maintenance/done':
-      return {
-        ...state,
-        maintenance: state.maintenance.map((m) => (m.id === action.id ? { ...m, status: 'done' } : m)),
-        cars: state.cars.map((c) => {
-          const job = state.maintenance.find((m) => m.id === action.id);
-          return job && c.id === job.carId && c.status === 'maintenance' ? { ...c, status: 'available' } : c;
-        }),
-      };
-    case 'car/add': {
-      const id = Math.max(0, ...state.cars.map((c) => c.id)) + 1;
-      // New cars show at the office until the tracker sends a position
-      return { ...state, cars: [...state.cars, { id, status: 'available', speed: 0, lat: 25.2854, lng: 51.531, ...action.payload }] };
-    }
-    case 'car/immobilize':
-      return { ...state, cars: state.cars.map((c) => (c.id === action.id ? { ...c, blocked: !c.blocked } : c)) };
-    case 'auth/login':
-      return { ...state, session: { userId: action.userId } };
-    case 'auth/logout':
-      return { ...state, session: null };
-    case 'user/add': {
-      const id = Math.max(0, ...state.users.map((u) => u.id)) + 1;
-      return { ...state, users: [...state.users, { id, active: true, ...action.payload }] };
-    }
-    case 'user/update':
-      return { ...state, users: state.users.map((u) => (u.id === action.id ? { ...u, ...action.changes } : u)) };
-    case 'company/add': {
-      const id = Math.max(0, ...state.companies.map((c) => c.id)) + 1;
-      const { owner, ...company } = action.payload;
-      const uid = Math.max(0, ...state.users.map((u) => u.id)) + 1;
-      return {
-        ...state,
-        companies: [...state.companies, { id, carsUsed: 0, active: true, joined: new Date().toISOString(), ...company }],
-        users: [...state.users, { id: uid, active: true, role: 'owner', companyId: id, ...owner }],
-      };
-    }
-    case 'company/update':
-      return { ...state, companies: state.companies.map((c) => (c.id === action.id ? { ...c, ...action.changes } : c)) };
-    case 'demo/reset':
-      return sampleState;
-    default:
-      return state;
+// All calls to the Masar Rent server go through here
+export async function api(path, { method = 'GET', body } = {}) {
+  const res = await fetch(`/api${path}`, {
+    method,
+    credentials: 'same-origin',
+    headers: { 'x-masar': '1', ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let json = null;
+  try { json = await res.json(); } catch { /* empty body */ }
+  if (!res.ok) {
+    const err = new Error(json?.error || (res.status >= 500 ? 'Server is not answering. Is it running?' : 'Request failed'));
+    err.status = res.status;
+    if (res.status === 401) window.dispatchEvent(new Event('masar:signed-out'));
+    throw err;
   }
+  return json;
 }
 
 export function StoreProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [me, setMe] = useState(undefined); // undefined = loading, null = signed out
+  const [data, setData] = useState(EMPTY);
+  const [toast, setToast] = useState(null);
+
+  const notify = useCallback((text, tone = 'ok') => {
+    setToast({ text, tone, id: Date.now() });
+  }, []);
+  useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t); }, [toast]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const m = await api('/me');
+      setMe(m);
+      setData(m.company ? { ...EMPTY, ...(await api('/state')) } : EMPTY);
+    } catch (e) {
+      setMe(null);
+      if (e.status !== 401) notify(e.message, 'bad');
+    }
+  }, [notify]);
+
+  useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ }
-  }, [state]);
-  return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
+    const out = () => { setMe(null); setData(EMPTY); };
+    window.addEventListener('masar:signed-out', out);
+    return () => window.removeEventListener('masar:signed-out', out);
+  }, []);
+
+  // Send a change to the server. Returns { ok, error } so forms can show the message.
+  const dispatch = useCallback(async ({ type, id, payload }) => {
+    try {
+      setData({ ...EMPTY, ...(await api('/action', { method: 'POST', body: { type, id, payload } })) });
+      return { ok: true };
+    } catch (e) {
+      notify(e.message, 'bad');
+      return { ok: false, error: e.message };
+    }
+  }, [notify]);
+
+  const signOut = useCallback(async () => {
+    try { await api('/auth/logout', { method: 'POST' }); } catch { /* already out */ }
+    setMe(null); setData(EMPTY);
+    window.location.hash = '/';
+  }, []);
+
+  const value = useMemo(() => ({
+    me, refresh, dispatch, signOut, notify, toast,
+    state: { ...data, company: me?.company || { name: 'Masar Rent', city: '', currency: 'QAR' } },
+  }), [me, data, refresh, dispatch, signOut, notify, toast]);
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() {
@@ -116,10 +81,13 @@ export function useStore() {
 }
 
 export function useSession() {
-  const { state } = useStore();
-  const user = state.session && state.users.find((u) => u.id === state.session.userId && u.active);
-  const company = user?.companyId ? state.companies.find((c) => c.id === user.companyId) : null;
-  return { user, company };
+  const { me } = useStore();
+  return { user: me?.user, company: me?.company, permissions: me?.permissions || {} };
+}
+
+export function useCan() {
+  const { permissions } = useSession();
+  return (action) => canDo(permissions, action);
 }
 
 export function useLookups() {
@@ -135,9 +103,4 @@ export function useLookups() {
     return k && isOverdue(k) ? 'overdue' : c.status;
   };
   return { car, renter, carName, openContract, isOverdue, statusOf };
-}
-
-export function useCan() {
-  const { user } = useSession();
-  return (action) => canDo(user?.role, action);
 }

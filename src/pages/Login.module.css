@@ -1,26 +1,23 @@
 .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 20% 10%, #2E2970 0%, #1A1742 60%); }
-.box { width: min(440px, 100%); background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.box { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .06em; color: var(--navy); }
 .brand b { color: #D9A300; }
 .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--yellow); color: var(--navy); font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; letter-spacing: 0; }
-.box h1 { margin: 22px 0 14px; font-size: 24px; }
+.box h1 { margin: 22px 0 6px; font-size: 24px; }
+.lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.form { display: grid; gap: 14px; margin-top: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.field input { font: inherit; font-size: 15px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+.field input { font: inherit; font-size: 15px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); width: 100%; }
 .field input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(245,184,0,.25); }
-.error { color: var(--red); font-size: 13px; margin: 8px 0 0; }
-.submit { margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 12px; background: var(--navy); color: #fff; font-weight: 700; }
+.pw { position: relative; display: block; }
+.pw input { padding-right: 44px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); padding: 6px; border-radius: 8px; }
+.pw button:hover { background: #F0F1F5; }
+.rules { list-style: none; margin: -4px 0 0; padding: 0; font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+.rules .ok { color: var(--green); }
+.error { color: var(--red); font-size: 13px; margin: 0; background: #FCEBEB; border-radius: 8px; padding: 8px 10px; }
+.success { color: #27500A; font-size: 13px; margin: 0; background: #EAF3DE; border-radius: 8px; padding: 8px 10px; }
+.submit { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 12px; background: var(--navy); color: #fff; font-weight: 700; }
 .submit:hover { background: #2E2970; }
-.demoNote { margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.accounts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.accounts button { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 10px; text-align: left; color: var(--ink); }
-.accounts button:hover { border-color: var(--navy); background: #FAFAFD; }
-.avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
-.who { flex: 1; min-width: 0; }
-.who b { display: block; font-size: 14px; }
-.who small { color: var(--muted); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.role { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
-.avatar.superadmin { background: #8E0F14; } .role.superadmin { background: #FCEBEB; color: #791F1F; }
-.avatar.owner { background: var(--navy); } .role.owner { background: #ECEBF7; color: var(--navy); }
-.avatar.manager { background: #185FA5; } .role.manager { background: #E6F1FB; color: #0C447C; }
-.avatar.staff { background: var(--green); } .role.staff { background: #EAF3DE; color: #27500A; }
-.avatar.accountant { background: #BA7517; } .role.accountant { background: #FAEEDA; color: #633806; }
+.submit:disabled { opacity: .5; cursor: not-allowed; }
+.link { margin-top: 14px; border: 0; background: none; color: var(--navy); font-weight: 600; font-size: 14px; padding: 0; display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; }

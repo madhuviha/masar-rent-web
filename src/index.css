@@ -28,3 +28,4 @@ button { font: inherit; cursor: pointer; }
 }
 .car-marker.selected span { outline: 3px solid var(--yellow); }
 .car-marker.blocked span { background: repeating-linear-gradient(45deg, #A32D2D 0 6px, #7a1f1f 6px 12px) !important; }
+.boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--muted); }

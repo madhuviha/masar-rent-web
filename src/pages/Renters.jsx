@@ -20,7 +20,7 @@ export default function Renters() {
   const list = state.renters.filter((r) => `${r.name} ${r.phone} ${r.idNumber}`.toLowerCase().includes(q.toLowerCase()));
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const save = () => {
+  const save = async () => {
     const e = {};
     if (form.name.trim().length < 3) e.name = 'Enter the full name';
     if (!/^\d{11}$/.test(form.idNumber)) e.idNumber = 'Qatar ID has 11 digits';
@@ -28,8 +28,8 @@ export default function Renters() {
     if (!form.licenseUntil) e.licenseUntil = 'Enter the license expiry date';
     setErrors(e);
     if (Object.keys(e).length) return;
-    dispatch({ type: 'renter/add', payload: { ...form, licenseUntil: new Date(form.licenseUntil).toISOString() } });
-    setForm(blank); setAdding(false);
+    const r = await dispatch({ type: 'renter/add', payload: { ...form, licenseUntil: new Date(form.licenseUntil).toISOString() } });
+    if (r.ok) { setForm(blank); setAdding(false); }
   };
 
   return (

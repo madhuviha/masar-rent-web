@@ -94,7 +94,7 @@ function NewContract({ preset, onClose, onDone }) {
   const r = state.renters.find((x) => x.id === Number(form.renterId));
   const days = form.start && form.end ? rentalDays(form.start, form.end) : 0;
 
-  const save = () => {
+  const save = async () => {
     const e = {};
     if (!car) e.carId = 'Choose a car';
     if (!r) e.renterId = 'Choose a renter';
@@ -102,8 +102,8 @@ function NewContract({ preset, onClose, onDone }) {
     if (new Date(form.end) <= new Date(form.start)) e.end = 'Return must be after pick-up';
     setErrors(e);
     if (Object.keys(e).length) return;
-    dispatch({ type: 'contract/create', payload: { carId: car.id, renterId: r.id, start: fromLocal(form.start), end: fromLocal(form.end), deposit: Number(form.deposit) } });
-    onDone();
+    const res = await dispatch({ type: 'contract/create', payload: { carId: car.id, renterId: r.id, start: fromLocal(form.start), end: fromLocal(form.end), deposit: Number(form.deposit) } });
+    if (res.ok) onDone();
   };
 
   return (
@@ -156,10 +156,10 @@ function CheckIn({ id, onClose }) {
   const total = calc.total + damage;
   const invalid = ret.odoIn < k.odoOut;
 
-  const save = () => {
+  const save = async () => {
     if (invalid) return;
-    dispatch({ type: 'contract/checkin', payload: { contractId: k.id, ...ret, damage: { amount: damage, note: form.damageNote } } });
-    onClose();
+    const res = await dispatch({ type: 'contract/checkin', payload: { contractId: k.id, ...ret, damage: { amount: damage, note: form.damageNote } } });
+    if (res.ok) onClose();
   };
 
   return (

@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { StoreProvider, useSession } from './lib/store.jsx';
+import { StoreProvider, useSession, useStore } from './lib/store.jsx';
 import { pagesFor } from './lib/roles.js';
-import Login from './pages/Login.jsx';
+import Login, { SetPassword } from './pages/Login.jsx';
+import Permissions from './pages/Permissions.jsx';
+import Audit from './pages/Audit.jsx';
+import Account from './pages/Account.jsx';
+import Toast from './components/Toast.jsx';
 import Users from './pages/Users.jsx';
 import Companies from './pages/Companies.jsx';
 import Shell, { NAV } from './components/Shell.jsx';
@@ -15,21 +19,22 @@ import Maintenance from './pages/Maintenance.jsx';
 import Alerts from './pages/Alerts.jsx';
 import Reports from './pages/Reports.jsx';
 
-const PAGES = { dashboard: Dashboard, map: LiveMap, cars: Cars, contracts: Contracts, renters: Renters, invoices: Invoices, maintenance: Maintenance, alerts: Alerts, reports: Reports, users: Users, companies: Companies, allusers: (p) => <Users all {...p} /> };
+const PAGES = { dashboard: Dashboard, map: LiveMap, cars: Cars, contracts: Contracts, renters: Renters, invoices: Invoices, maintenance: Maintenance, alerts: Alerts, reports: Reports, users: Users, companies: Companies, permissions: Permissions, audit: Audit, account: Account, allusers: (p) => <Users all {...p} /> };
 const KEYS = NAV.map(([k]) => k);
 
 // Simple hash routing: #/cars, #/contracts ... works on any static host.
 const readHash = () => {
   const key = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-  return KEYS.includes(key) ? key : 'dashboard';
+  return KEYS.includes(key) || key === 'set-password' ? key : 'dashboard';
 };
 
 export default function App() {
-  return <StoreProvider><Portal /></StoreProvider>;
+  return <StoreProvider><Portal /><Toast /></StoreProvider>;
 }
 
 function Portal() {
-  const { user } = useSession();
+  const { me } = useStore();
+  const { user, permissions } = useSession();
   const [page, setPage] = useState(readHash);
   useEffect(() => {
     const onHash = () => setPage(readHash());
@@ -37,7 +42,7 @@ function Portal() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   // If this role can't open the page, show its first allowed page
-  const allowed = user ? pagesFor(user.role) : [];
+  const allowed = pagesFor(user, permissions);
   const current = allowed.includes(page) ? page : allowed[0];
   useEffect(() => {
     const label = NAV.find(([k]) => k === current)?.[1] || 'Sign in';
@@ -46,6 +51,8 @@ function Portal() {
     document.getElementById('page-scroll')?.scrollTo(0, 0);
   }, [current]);
 
+  if (page === 'set-password') return <SetPassword />;
+  if (me === undefined) return <div className="boot">Loading…</div>;
   if (!user) return <Login />;
   const go = (key) => { window.location.hash = `/${key}`; };
   const Page = PAGES[current];
