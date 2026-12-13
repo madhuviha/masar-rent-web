@@ -51,20 +51,5 @@ export const sampleState = {
     { id: 3, level: 'danger', carId: 4, text: 'Nissan Sunny 551 is 8 km from the Saudi border (Abu Samra)', time: at(0, 9, 5), read: false },
     { id: 4, level: 'info', carId: 6, text: 'Kia Sportage 216 service is due', time: at(0, 8), read: true },
   ],
-  companies: [
-    { id: 1, name: 'Al Masar Rent a Car', city: 'Doha', plan: 'Pro', carLimit: 50, carsUsed: 8, active: true, joined: at(-120, 0) },
-    { id: 2, name: 'Pearl Car Rental', city: 'Lusail', plan: 'Basic', carLimit: 20, carsUsed: 14, active: true, joined: at(-60, 0) },
-    { id: 3, name: 'Desert Drive', city: 'Al Wakrah', plan: 'Basic', carLimit: 20, carsUsed: 6, active: false, joined: at(-30, 0) },
-  ],
-  users: [
-    { id: 1, name: 'Madhu', email: 'admin@almasar.qa', role: 'superadmin', companyId: null, active: true },
-    { id: 2, name: 'Khalid Al-Kuwari', email: 'owner@almasarrent.qa', role: 'owner', companyId: 1, active: true },
-    { id: 3, name: 'Priya Nair', email: 'manager@almasarrent.qa', role: 'manager', companyId: 1, active: true },
-    { id: 4, name: 'Joseph Mathew', email: 'counter@almasarrent.qa', role: 'staff', companyId: 1, active: true },
-    { id: 5, name: 'Sara Ahmed', email: 'accounts@almasarrent.qa', role: 'accountant', companyId: 1, active: true },
-    { id: 6, name: 'Faisal Saleh', email: 'owner@pearlrental.qa', role: 'owner', companyId: 2, active: true },
-    { id: 7, name: 'Nabil Haddad', email: 'owner@desertdrive.qa', role: 'owner', companyId: 3, active: true },
-  ],
-  session: null,
   nextNumbers: { contract: 1048, invoice: 2032 },
 };

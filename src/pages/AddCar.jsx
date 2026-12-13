@@ -12,7 +12,7 @@ export default function AddCar({ onClose }) {
   const [err, setErr] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const save = () => {
+  const save = async () => {
     const e = {};
     if (!f.make.trim()) e.make = 'Enter the make';
     if (!f.model.trim()) e.model = 'Enter the model';
@@ -25,13 +25,13 @@ export default function AddCar({ onClose }) {
     setErr(e);
     if (Object.keys(e).length) return;
     const n = (k) => Number(f[k]);
-    dispatch({ type: 'car/add', payload: {
+    const r = await dispatch({ type: 'car/add', payload: {
       ...f, make: f.make.trim(), model: f.model.trim(),
       year: n('year'), dailyRate: n('dailyRate'), kmPerDay: n('kmPerDay'), fuel: n('fuel'),
       odometer: n('odometer'), nextServiceKm: n('nextServiceKm'),
       insuranceUntil: new Date(f.insuranceUntil).toISOString(), istimaraUntil: new Date(f.istimaraUntil).toISOString(),
     } });
-    onClose();
+    if (r.ok) onClose();
   };
 
   return (

@@ -5,3 +5,5 @@
 .hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; }
+.error { color: var(--red); font-size: 13px; margin: 12px 0 0; background: #FCEBEB; border-radius: 8px; padding: 8px 10px; }
