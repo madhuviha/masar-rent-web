@@ -22,7 +22,7 @@ Open http://localhost:5173 and sign in with the super admin.
 
 * New users get an invite link to set their own password (valid 3 days).
 * Forgot password sends a reset link (valid 1 hour).
-* Emails are printed in the server window for now (`server/mail.js`).
+* Emails: copy `.env.example` to `.env` and fill in your mailbox (Hostinger SMTP). Without it, links are printed in the server window.
 * 5 wrong passwords lock the account for 15 minutes.
 * Every sign-in and change is saved in the **Audit log**.
 
