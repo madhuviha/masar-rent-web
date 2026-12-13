@@ -4,7 +4,7 @@
   width: 240px; flex: none; color: #CFCCE8;
   background: linear-gradient(180deg, #221E56 0%, #1A1742 100%);
   padding: 16px 12px; display: flex; flex-direction: column;
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden;
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
   transition: width .2s;
 }
 
@@ -13,6 +13,11 @@
 .brandText { color: #fff; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
 .brandText b { color: var(--yellow); }
 
+/* Only the menu scrolls; logo (top) and user/sign out (bottom) stay fixed */
+.brand, .foot { flex: none; }
+.nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -12px; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.nav::-webkit-scrollbar { width: 6px; }
+.nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 6px; }
 .group { margin-top: 14px; }
 .groupTitle { margin: 0 0 6px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8B87B5; white-space: nowrap; }
 
@@ -23,7 +28,7 @@
 .label { flex: 1; min-width: 0; }
 .badge { font-style: normal; background: #E5484D; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
 
-.foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); display: grid; gap: 6px; }
+.foot { margin-top: 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); display: grid; gap: 6px; }
 .user { display: flex; align-items: center; gap: 10px; padding: 6px; }
 .avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #3A3580; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .user b { display: block; color: #fff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

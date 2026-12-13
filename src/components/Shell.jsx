@@ -35,7 +35,7 @@ export default function Shell({ page, go, children }) {
           <span className={s.brandText}>MASAR <b>{user.role === 'superadmin' ? 'ADMIN' : 'RENT'}</b></span>
         </div>
 
-        <nav aria-label="Main">
+        <nav aria-label="Main" className={s.nav}>
           {groups.map(([title, items]) => (
             <div key={title} className={s.group}>
               <p className={s.groupTitle}>{title}</p>
