@@ -66,7 +66,7 @@ export default function Shell({ page, go, children }) {
         </div>
       </aside>
       {open && <div className={s.shade} onClick={() => setOpen(false)} />}
-      <div className={s.main}>
+      <div className={s.main} id="page-scroll">
         <button type="button" className={s.menuBtn} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
           {open ? <X size={20} /> : <Menu size={20} />}<span>Menu</span>
         </button>
