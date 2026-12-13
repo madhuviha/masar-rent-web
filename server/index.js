@@ -1,4 +1,5 @@
 // Masar Rent API server.  Run: npm run server   (or npm run dev for both)
+import './env.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ import {
 } from './auth.js';
 import { MODULES, LEVELS, EDITABLE_ROLES, COMPANY_ROLES, DEFAULT_PERMISSIONS, permissionsFor, allows, cleanPermissions } from './permissions.js';
 import { ACTIONS, emptyCompanyData } from './rentalActions.js';
-import { inviteEmail, resetEmail } from './mail.js';
+import { inviteEmail, resetEmail, checkMail, mailMode } from './mail.js';
 import { sampleState } from '../src/lib/sampleData.js';
 
 const PORT = Number(process.env.PORT || 8787);
@@ -344,4 +345,7 @@ if (!get('SELECT id FROM users WHERE role = ?', ['superadmin'])) {
   console.log('\n⚠️  No super admin yet. Stop the server and run:  npm run create-admin\n');
 }
 setInterval(cleanup, 3600e3).unref();
-app.listen(PORT, '127.0.0.1', () => console.log(`Masar Rent API on http://127.0.0.1:${PORT}`));
+app.listen(PORT, '127.0.0.1', () => {
+  console.log(`Masar Rent API on http://127.0.0.1:${PORT}  ·  Email: ${mailMode}`);
+  checkMail();
+});
